@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本 沖繩那霸之旅 | 1/11 - 1/12 共同行程表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans TC', sans-serif; background-color: #FAF8F5; color: #3E3A35; }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(62, 58, 53, 0.06); }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#EAE4DC]">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <span class="text-xs tracking-widest uppercase text-[#9A8C7D] font-medium">OKINAWA NAHA • 1/11 - 1/12</span>
+        <h1 class="text-xl font-bold text-[#3E3A35] mt-0.5">沖繩那霸 共同行程與投票</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="syncStatus" class="text-xs px-2.5 py-1 rounded-full bg-[#EFECE6] text-[#7D7063]">連線中...</span>
+        <button onclick="copyShareLink()" class="text-sm px-3.5 py-2 rounded-full bg-[#3E3A35] text-[#FAF8F5] hover:bg-[#57514A] transition">
+          複製分享連結
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 篩選與排序列 -->
+    <div class="bg-white rounded-2xl p-4 border border-[#EAE4DC] card-shadow space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="dayFilters">
+          <button data-day="ALL" class="filter-day active px-3 py-1.5 rounded-full text-xs font-medium bg-[#3E3A35] text-white">全部日期</button>
+          <button data-day="1/11" class="filter-day px-3 py-1.5 rounded-full text-xs font-medium bg-[#F4F1EC] text-[#6B6257]">1/11 (Day 1)</button>
+          <button data-day="1/12" class="filter-day px-3 py-1.5 rounded-full text-xs font-medium bg-[#F4F1EC] text-[#6B6257]">1/12 (Day 2)</button>
+          <button data-day="待定" class="filter-day px-3 py-1.5 rounded-full text-xs font-medium bg-[#F4F1EC] text-[#6B6257]">時間待定</button>
+        </div>
+        <select id="sortSelect" onchange="renderList()" class="text-xs bg-[#F4F1EC] text-[#3E3A35] rounded-full px-3 py-1.5 border-none outline-none">
+          <option value="likes">依按讚人氣排序</option>
+          <option value="time">依日期時間排序</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#F4F1EC]" id="catFilters">
+        <button data-cat="ALL" class="filter-cat active px-3 py-1 rounded-full text-xs bg-[#E8DFD3] text-[#3E3A35] font-medium">全部類型</button>
+        <button data-cat="餐廳" class="filter-cat px-3 py-1 rounded-full text-xs bg-[#FAF8F5] text-[#7D7063]">餐廳</button>
+        <button data-cat="景點" class="filter-cat px-3 py-1 rounded-full text-xs bg-[#FAF8F5] text-[#7D7063]">景點</button>
+        <button data-cat="甜點" class="filter-cat px-3 py-1 rounded-full text-xs bg-[#FAF8F5] text-[#7D7063]">甜點</button>
+      </div>
+    </div>
+
+    <!-- 新增行程表單 -->
+    <details class="bg-white rounded-2xl border border-[#EAE4DC] card-shadow overflow-hidden group" open>
+      <summary class="px-5 py-4 cursor-pointer font-medium text-[#3E3A35] flex items-center justify-between select-none">
+        <span>＋ 新增候選行程（餐廳 / 景點 / 甜點）</span>
+        <span class="text-xs text-[#9A8C7D] group-open:rotate-180 transition-transform">▼</span>
+      </summary>
+      <form id="addForm" class="px-5 pb-5 pt-2 space-y-3 border-t border-[#F4F1EC]">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-[#7D7063] mb-1">類型 *</label>
+            <select id="category" required class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none">
+              <option value="餐廳">餐廳</option>
+              <option value="景點">景點</option>
+              <option value="甜點">甜點</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[#7D7063] mb-1">日期 *</label>
+            <select id="day" required class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none">
+              <option value="1/11">1/11 (Day 1)</option>
+              <option value="1/12">1/12 (Day 2)</option>
+              <option value="待定">時間待定</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-[#7D7063] mb-1">預計時間（選填）</label>
+            <input type="time" id="time" class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-[#7D7063] mb-1">名稱 *</label>
+            <input type="text" id="name" required placeholder="例如：暖暮拉麵 那霸牧志店" class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#7D7063] mb-1">Google 地圖連結（選填）</label>
+            <input type="url" id="mapUrl" placeholder="貼上 https://maps.app.goo.gl/..." class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-[#7D7063] mb-1">評價 / 備註 / 推薦必點 *</label>
+          <input type="text" id="note" required placeholder="例如：Google 4.3★，烈火拉麵必點，營業到凌晨" class="w-full rounded-xl bg-[#FAF8F5] border border-[#E5DEC9] px-3 py-2 text-sm outline-none" />
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#B88B68] text-white text-sm font-medium hover:bg-[#A37856] transition">
+            新增並同步給所有人
+          </button>
+        </div>
+      </form>
+    </details>
+
+    <!-- 行程卡片列表 -->
+    <div id="itineraryList" class="space-y-3"></div>
+
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onValue, runTransaction, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_DB_URL = "https://trip-788d9-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+    const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+    const db = getDatabase(app);
+    const itemsRef = ref(db, "okinawa_naha_items");
+
+    let allItems = [];
+    let currentDay = "ALL";
+    let currentCat = "ALL";
+    const likedSet = new Set(JSON.parse(localStorage.getItem("okinawa_liked_ids") || "[]"));
+
+    // 即時監聽雲端資料變更
+    onValue(itemsRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      allItems = Object.entries(data).map(([id, val]) => ({ id, ...val }));
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "● 即時同步中";
+      statusEl.className = "text-xs px-2.5 py-1 rounded-full bg-[#E8F3EA] text-[#3B6E47]";
+      renderList();
+    }, (err) => {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "請設定資料庫網址";
+      statusEl.className = "text-xs px-2.5 py-1 rounded-full bg-[#FCE8E6] text-[#A53B30]";
+    });
+
+    // 新增項目
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newItem = {
+        category: document.getElementById("category").value,
+        day: document.getElementById("day").value,
+        time: document.getElementById("time").value || "",
+        name: document.getElementById("name").value.trim(),
+        mapUrl: document.getElementById("mapUrl").value.trim(),
+        note: document.getElementById("note").value.trim(),
+        likes: 1,
+        createdAt: Date.now()
+      };
+      const pushed = await push(itemsRef, newItem);
+      likedSet.add(pushed.key);
+      localStorage.setItem("okinawa_liked_ids", JSON.stringify([...likedSet]));
+      e.target.reset();
+    });
+
+    // 按讚切換（使用 Transaction 避免多人同時點擊覆蓋票數）
+    window.toggleLike = (id) => {
+      const isLiked = likedSet.has(id);
+      const itemLikesRef = ref(db, `okinawa_naha_items/${id}/likes`);
+      runTransaction(itemLikesRef, (currentLikes) => {
+        const val = currentLikes || 0;
+        return isLiked ? Math.max(0, val - 1) : val + 1;
+      });
+      if (isLiked) likedSet.delete(id);
+      else likedSet.add(id);
+      localStorage.setItem("okinawa_liked_ids", JSON.stringify([...likedSet]));
+    };
+
+    window.deleteItem = (id, name) => {
+      if (confirm(`確定要刪除「${name}」嗎？所有人的畫面都會同步移除。`)) {
+        remove(ref(db, `okinawa_naha_items/${id}`));
+      }
+    };
+
+    window.renderList = () => {
+      const sortBy = document.getElementById("sortSelect").value;
+      let filtered = allItems.filter(item => {
+        const matchDay = currentDay === "ALL" || item.day === currentDay;
+        const matchCat = currentCat === "ALL" || item.category === currentCat;
+        return matchDay && matchCat;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "likes") return (b.likes || 0) - (a.likes || 0);
+        const dayOrder = { "1/11": 1, "1/12": 2, "待定": 3 };
+        if (dayOrder[a.day] !== dayOrder[b.day]) return dayOrder[a.day] - dayOrder[b.day];
+        return (a.time || "99:99").localeCompare(b.time || "99:99");
+      });
+
+      const listEl = document.getElementById("itineraryList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-12 text-sm text-[#9A8C7D] bg-white rounded-2xl border border-[#EAE4DC]">目前還沒有符合條件的行程，快在上方新增第一個吧！</div>`;
+        return;
+      }
+
+      const maxLikes = Math.max(...allItems.map(i => i.likes || 0));
+
+      listEl.innerHTML = filtered.map(item => {
+        const liked = likedSet.has(item.id);
+        const isTop = (item.likes || 0) >= 2 && (item.likes || 0) === maxLikes;
+        const badgeColor = item.category === "餐廳" ? "bg-[#F3E9E1] text-[#8C5A3C]" :
+                           item.category === "甜點" ? "bg-[#F5E6E8] text-[#964B5A]" :
+                                                      "bg-[#E6ECE8] text-[#4A6B56]";
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-[#EAE4DC] card-shadow flex items-start justify-between gap-4">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs px-2.5 py-0.5 rounded-full font-medium ${badgeColor}">${item.category}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5DEC9] text-[#6B6257]">
+                  ${item.day} ${item.time ? '• ' + item.time : ''}
+                </span>
+                ${isTop ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[#FFF3D6] text-[#9A6B00] font-medium">★ 人氣首選</span>` : ''}
+              </div>
+              <h3 class="text-base font-bold text-[#3E3A35]">${escapeHtml(item.name)}</h3>
+              <p class="text-sm text-[#6B6257] leading-relaxed">${escapeHtml(item.note)}</p>
+              <div class="pt-1 flex items-center gap-4 text-xs">
+                ${item.mapUrl ? `<a href="${escapeHtml(item.mapUrl)}" target="_blank" rel="noopener" class="text-[#B88B68] hover:underline font-medium">↗ 開啟 Google 地圖</a>` : ''}
+                <button onclick="deleteItem('${item.id}', '${escapeHtml(item.name)}')" class="text-[#B5ADA3] hover:text-[#A53B30]">刪除</button>
+              </div>
+            </div>
+
+            <button onclick="toggleLike('${item.id}')" class="flex flex-col items-center justify-center min-w-[56px] py-2.5 px-2 rounded-2xl border transition ${liked ? 'bg-[#FDF2F0] border-[#E8B4AC] text-[#D9534F]' : 'bg-[#FAF8F5] border-[#EAE4DC] text-[#7D7063] hover:bg-[#F4F1EC]'}">
+              <span class="text-lg leading-none">${liked ? '♥' : '♡'}</span>
+              <span class="text-xs font-bold mt-1">${item.likes || 0}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+    };
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // 篩選按鈕事件
+    document.querySelectorAll(".filter-day").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-day").forEach(b => b.className = "filter-day px-3 py-1.5 rounded-full text-xs font-medium bg-[#F4F1EC] text-[#6B6257]");
+        btn.className = "filter-day active px-3 py-1.5 rounded-full text-xs font-medium bg-[#3E3A35] text-white";
+        currentDay = btn.dataset.day;
+        renderList();
+      });
+    });
+
+    document.querySelectorAll(".filter-cat").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-cat").forEach(b => b.className = "filter-cat px-3 py-1 rounded-full text-xs bg-[#FAF8F5] text-[#7D7063]");
+        btn.className = "filter-cat active px-3 py-1 rounded-full text-xs bg-[#E8DFD3] text-[#3E3A35] font-medium";
+        currentCat = btn.dataset.cat;
+        renderList();
+      });
+    });
+
+    window.copyShareLink = () => {
+      navigator.clipboard.writeText(window.location.href);
+      alert("已複製網址！傳給旅伴即可一起即時編輯與投票。");
+    };
+  </script>
+</body>
+</html>
